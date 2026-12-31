@@ -15,7 +15,7 @@ function AccountButton() {
   if (!auth && !signedIn) return <Link to="/saved" aria-label="My Cookbook, saved recipes" title="My Cookbook" className="hidden size-11 shrink-0 place-items-center rounded-full bg-mist text-ink hover:bg-butter xl:grid"><Bookmark size={19} /></Link>;
   if (!signedIn) return <Link to="/login" className="btn btn-main min-h-11 shrink-0 px-5 text-[15px] max-sm:hidden">Log in</Link>;
   return (
-    <Link to="/account" aria-label={`My dashboard${me ? `, ${me.usage.remaining} AI recipes left` : ''}`} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-mist p-1 font-bold text-ink transition-colors hover:bg-butter sm:pr-3.5 max-[380px]:min-h-9 max-[380px]:p-0">
+    <Link to="/account" aria-label={`My dashboard${me ? `, ${me.usage.remaining} AI recipes left` : ''}`} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-mist p-1 font-bold text-ink transition-colors hover:bg-butter sm:pr-3.5 max-[430px]:min-h-9 max-[430px]:p-0">
       <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-ink text-white">{(me?.name || 'F')[0].toUpperCase()}</span>{me && <span className="text-[15px] max-sm:hidden" title="AI recipes left"><Count value={me.usage.remaining} /> left</span>}</Link>
   );
 }
@@ -23,11 +23,12 @@ function AccountButton() {
 export function Header() {
   const [open, setOpen] = useState(false), [raised, setRaised] = useState(false), button = useRef();
   const shut = useCallback(() => setOpen(false), []);
-  const { pathname } = useLocation(), { signedIn, auth, selected, plans, me } = useAccount();
+  const { pathname } = useLocation(), { signedIn, auth, config, selected, plans, me } = useAccount();
   // The chosen plan, shown until it is the plan the person actually has.
   const picked = selected && me?.usage.plan !== selected && plans.find((p) => p.id === selected)?.name.replace('Funpies ', '');
   const { scrollY } = useScroll();
-  const solid = raised || open || pathname !== '/';
+  const film = pathname === '/' && (signedIn || config?.accounts === false && !config.failed); // only the homepage film is dark behind the bar
+  const solid = raised || open || !film;
   useMotionValueEvent(scrollY, 'change', (y) => setRaised(y > 24));
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -40,7 +41,7 @@ export function Header() {
   return (
     <motion.header layoutRoot className="fixed inset-x-0 top-0 z-40 px-3 pt-3">
       <a href="#main" className="btn btn-main absolute top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">Skip to content</a>
-      <div className={`mx-auto flex max-w-[1340px] items-center justify-between gap-2 rounded-full py-2 sm:gap-4 pr-2 pl-6 max-[380px]:gap-1 max-[380px]:pl-3 transition-[background-color,box-shadow] duration-500 ${solid ? 'bg-white text-ink shadow-[0_12px_40px_-20px_rgb(18_61_43/.55)]' : 'text-white'}`}>
+      <div className={`mx-auto flex max-w-[1340px] items-center justify-between gap-2 rounded-full py-2 sm:gap-4 pr-2 pl-6 max-[430px]:gap-1 max-[430px]:pl-3 transition-[background-color,box-shadow] duration-500 ${solid ? 'bg-white text-ink shadow-[0_12px_40px_-20px_rgb(18_61_43/.55)]' : 'text-white'}`}>
         <Link to="/" aria-label="FUNPIES by Buzo, home" className="shrink-0 py-0.5"><Logo decorative className="h-[34px] w-auto" /><ByBuzo className="-mt-0.5 justify-end text-[14px]" /></Link>
         <nav aria-label="Main" className="ml-auto hidden xl:block">
           <ul className="flex">
@@ -51,10 +52,10 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <Link to="/buzo" className={`btn ml-auto min-h-11 shrink-0 gap-2 bg-sage py-1 pr-4 pl-1.5 text-[15px] text-ink hover:bg-mist max-[460px]:pr-1.5 xl:ml-0 ${signedIn ? 'max-[340px]:hidden' : ''}`}><img src="/buzo-face.webp" alt="" width="36" height="36" className="size-9 rounded-full bg-cream" /><span className="max-[460px]:sr-only">Ask Buzo</span></Link>
+        <Link to="/buzo" className={`btn ml-auto min-h-11 shrink-0 gap-2 bg-sage py-1 pr-4 pl-1.5 text-[15px] text-ink hover:bg-mist xl:ml-0 ${signedIn ? 'max-[700px]:pr-1.5 max-[375px]:hidden' : 'max-[460px]:pr-1.5 max-[340px]:hidden'}`}><img src="/buzo-face.webp" alt="" width="36" height="36" className="size-9 rounded-full bg-cream" /><span className={signedIn ? 'max-[700px]:sr-only' : 'max-[460px]:sr-only'}>Ask Buzo</span></Link>
         <AccountButton />
         <MoreMenu />
-        <button ref={button} className="btn btn-main relative px-4 max-[380px]:px-3" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu">{open ? <X size={20} /> : <Menu size={20} />}<span className="max-sm:sr-only">{open ? 'Close' : 'Menu'}</span>
+        <button ref={button} className="btn btn-main relative px-4 max-[430px]:px-3" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu">{open ? <X size={20} /> : <Menu size={20} />}<span className="max-sm:sr-only">{open ? 'Close' : 'Menu'}</span>
           {picked && !open && <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-white bg-orange"><span className="sr-only">, {picked} plan selected</span></span>}</button>
       </div>
       <AnimatePresence>

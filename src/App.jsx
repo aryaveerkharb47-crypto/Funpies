@@ -12,7 +12,19 @@ import { Notice } from './components/ui.jsx';
 import Home from './pages/Home.jsx';
 
 const loaders = [];
-const page = (load) => { loaders.push(load); return lazy(load); };
+const PageFailed = () => <div className="grid min-h-[80vh] place-items-center px-4 pt-28 pb-16"><Notice title="This page did not load" action={<button className="btn btn-main" onClick={() => location.reload()}>Try again</button>}>Please check your connection and try again.</Notice></div>;
+/**
+ * Loads a page when it is opened. After an update, a tab left open may ask for files that no longer exist,
+ * so the first failure loads the new version. If that does not help, people see a message, not a blank screen.
+ */
+const page = (load) => {
+  loaders.push(load);
+  return lazy(() => load().catch(() => {
+    if (!navigator.onLine || Date.now() - Number(sessionStorage.getItem('fp-reloaded')) < 60_000) return { default: PageFailed };
+    sessionStorage.setItem('fp-reloaded', Date.now()); location.reload();
+    return new Promise(() => {}); // keep the loader up until the page reloads
+  }));
+};
 const Generate = page(() => import('./pages/Generate.jsx'));
 const Recipes = page(() => import('./pages/Recipes.jsx'));
 const Recipe = page(() => import('./pages/Recipe.jsx'));

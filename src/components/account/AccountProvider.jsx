@@ -36,17 +36,19 @@ export function AccountProvider({ children }) {
   // Start once. Requests made meanwhile wait for the login check, so none go out half signed in.
   useEffect(() => {
     starting.current = (async () => {
-      const found = await api.config().catch(() => ({ auth: null, accounts: false, plans: DEFAULT_PLANS, failed: true }));
-      if (found.auth) {
+      const broken = { auth: null, accounts: false, plans: DEFAULT_PLANS, failed: true };
+      let found = await api.config().catch(() => broken);
+      if (found.auth) try {
         const { createClient } = await import('@supabase/supabase-js');
         const sb = (client.current = createClient(found.auth.url, found.auth.key));
-        const { data } = await sb.auth.getSession();
+        const { data } = await Promise.race([sb.auth.getSession(), wait(15_000).then(() => { throw new Error('The login service took too long.'); })]);
         setSession(data.session);
         sb.auth.onAuthStateChange((event, next) => {
           setSession(next);
           if (event === 'PASSWORD_RECOVERY') setTimeout(() => navigate('/reset-password'), 0);
         });
-      } else setSession(null);
+      } catch (err) { console.error('Login could not start:', err.message); client.current = null; found = broken; setSession(null); } // the page then offers "Try again"
+      else setSession(null);
       setConfig(found);
     })();
     hooks.token = async () => { await starting.current; return (await client.current?.auth.getSession())?.data.session?.access_token ?? null; };

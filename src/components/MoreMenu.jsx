@@ -10,7 +10,7 @@ import { Modal } from './ui.jsx';
 
 /** The ⋯ button in the top bar. */
 export default function MoreMenu() {
-  const { language, setLanguage, auth, signedIn, signOut } = useAccount(), navigate = useNavigate(), { pathname } = useLocation();
+  const { language, setLanguage, config, signedIn, signOut } = useAccount(), navigate = useNavigate(), { pathname } = useLocation();
   const [open, setOpen] = useState(false), [panel, setPanel] = useState(null);
   const box = useRef(), button = useRef();
   useEffect(() => setOpen(false), [pathname]);
@@ -25,12 +25,12 @@ export default function MoreMenu() {
     setOpen(false);
     if (next === 'logout') return signOut();
     // Once real accounts are switched on, the working login page takes over from the preview.
-    if (next === 'account' && auth) return navigate('/login');
+    if (next === 'account' && (config?.accounts || config?.failed)) return navigate('/login');
     setPanel(next);
   };
   return (
     <div ref={box} className="relative shrink-0">
-      <button ref={button} type="button" onClick={() => setOpen(!open)} aria-label="More options" aria-expanded={open} className="grid size-11 place-items-center rounded-full max-[380px]:size-9 bg-current/10 transition-colors hover:bg-current/20"><MoreHorizontal size={22} /></button>
+      <button ref={button} type="button" onClick={() => setOpen(!open)} aria-label="More options" aria-expanded={open} className="grid size-11 place-items-center rounded-full max-[430px]:size-9 bg-current/10 transition-colors hover:bg-current/20"><MoreHorizontal size={22} /></button>
       <AnimatePresence>
         {open && (
           <motion.ul initial={{ opacity: 0, y: -8, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: .96 }} transition={{ duration: .18 }}

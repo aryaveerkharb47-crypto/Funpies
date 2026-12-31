@@ -63,8 +63,9 @@ async function streamAi(path, body, { signal, onPartial }) {
 }
 
 export const api = {
-  config: () => json('/config'),
-  me: () => json('/me'),
+  // The site waits for these two before showing anything, so they must always end.
+  config: () => json('/config', { signal: AbortSignal.timeout?.(15_000) }),
+  me: () => json('/me', { signal: AbortSignal.timeout?.(15_000) }),
   updateMe: (body) => json('/me', { method: 'PUT', body }),
   history: () => json('/me/history'),
   collections: () => json('/collections'),
