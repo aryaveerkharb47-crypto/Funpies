@@ -16,7 +16,7 @@ export const QUESTIONS = [
 ];
 
 export default function Pricing() {
-  const { config } = useAccount(), selling = config?.plans.some((p) => p.buyable);
+  const { plans, testing } = useAccount(), selling = plans.some((p) => p.buyable);
   return (
     <>
       <section className="relative overflow-hidden bg-mist pt-32 pb-20 sm:pt-40"><div className="wrap relative">
@@ -24,7 +24,7 @@ export default function Pricing() {
         <div className="mt-6 mb-10"><UsagePill /></div>
         <SelectedPlan className="mb-6" />
         <PlanCards />
-        <p className="mt-6 flex items-start gap-2.5"><ShieldCheck size={21} className="mt-0.5 shrink-0 text-leaf" aria-hidden="true" />{selling ? 'Secure payment by Razorpay. Renews monthly until you cancel.' : 'Payments are not open yet, so selecting a plan only saves your choice. Everything in Free is ready to use.'}</p>
+        <p className="mt-6 flex items-start gap-2.5"><ShieldCheck size={21} className="mt-0.5 shrink-0 text-leaf" aria-hidden="true" />{testing ? 'Razorpay Test Mode. Only you, the owner, can check out, and no real money moves. Visitors see that payments are not open yet.' : selling ? 'Secure payment by Razorpay. Renews monthly until you cancel.' : 'Payments are not open yet, so selecting a plan only saves your choice. Everything in Free is ready to use.'}</p>
       </div></section>
       <section id="questions" className="band"><div className="wrap grid gap-10 lg:grid-cols-[4fr_8fr]"><div><h2 className="title-lg">Questions, answered</h2><p className="mt-3 text-lg">Something else on your mind? <Link to="/buzo" className="font-bold text-leaf underline">Ask Buzo</Link> about food, any time.</p></div><Faq items={QUESTIONS} /></div></section>
     </>

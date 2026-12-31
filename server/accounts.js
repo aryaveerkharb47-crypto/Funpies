@@ -25,6 +25,15 @@ export async function rpc(name, args = {}) {
   return data;
 }
 
+/** Checkouts from the last two days that have not led to a paid month yet, newest first. */
+export async function openCheckouts(user) {
+  const { data, error } = await sb.from('subscriptions').select('razorpay_subscription_id, plan_id, status')
+    .eq('user_id', user).is('paid_until', null).in('status', ['created', 'authenticated', 'active', 'pending'])
+    .gt('created_at', new Date(Date.now() - 48 * 3600_000).toISOString()).order('created_at', { ascending: false }).limit(5);
+  if (error) { console.error('Reading checkouts failed:', error.message); throw new HttpError(503, 'accounts_unavailable', 'Accounts are not responding right now. Please try again in a minute.'); }
+  return data.map((s) => ({ id: s.razorpay_subscription_id, plan: s.plan_id, status: s.status }));
+}
+
 /** Works out who is asking from the access token. The signature is checked, never just decoded. */
 export async function attachAccount(req, _res, next) {
   const token = accountsOn && /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];

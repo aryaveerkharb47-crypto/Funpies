@@ -43,15 +43,26 @@ Keep **Confirm email** switched on (Authentication > Sign In / Providers > Email
 
 ## 3. Payments (Razorpay)
 
-Do all of this in **Test Mode** first, then repeat it in Live Mode with the live keys.
+FUNPIES sells monthly plans with Razorpay **Subscriptions**. No database change is needed. Start in **Test Mode**: no real money moves, and only the owner's account can check out, because Razorpay's test cards are public.
 
-1. Create an account at https://razorpay.com, complete KYC, and ask for **Subscriptions** to be enabled. UPI Autopay, cards and net banking mandates are switched on by Razorpay for each account.
-2. In **Subscriptions > Plans**, create two monthly plans: Funpies Plus at ₹149 and Funpies Pro at ₹299. Copy both plan IDs.
-3. In **Account & Settings > API Keys**, create a key. Fill in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
-4. In **Account & Settings > Webhooks**, add `https://your-domain/api/webhooks/razorpay`. Make up a long random secret and use the same one as `RAZORPAY_WEBHOOK_SECRET`. Tick all `subscription.*` events, `payment.captured`, `payment.failed` and `refund.processed`.
-5. Restart the site. In **Owner dashboard > Plans**, paste the two plan IDs. They are checked against the price before they are saved.
+1. In the Razorpay dashboard, switch to **Test Mode**.
+2. In **Subscriptions > Plans**, create two plans that repeat every 1 month: Funpies Plus at ₹149 and Funpies Pro at ₹299. Copy both plan IDs. If Subscriptions is missing, ask Razorpay to enable it for the account.
+3. In **Account & Settings > API Keys**, create a test key. Put it in the host's settings as `RAZORPAY_KEY_ID` (starts with `rzp_test_`) and `RAZORPAY_KEY_SECRET`.
+4. In **Webhooks**, add `https://your-domain/api/webhooks/razorpay`. Make up a long random secret and use the same one as `RAZORPAY_WEBHOOK_SECRET`. Tick all `subscription.*` events, `payment.captured`, `payment.failed` and `refund.processed`.
+5. Redeploy. `/api/health` should say `"payments":"test"`.
+6. Log in as the owner. In **Owner dashboard > Plans**, paste the two plan IDs. Each is checked against the price before it is saved.
+7. Buy a plan from the pricing page with a card from Razorpay's test card list. On the test bank page, a code of 4 to 10 digits succeeds and a shorter one fails.
 
-Razorpay cannot reach `localhost`. To test webhooks on your computer, use a tunnel such as `cloudflared` or `ngrok`, or test on a staging site.
+### Real payments
+
+Only the Razorpay account holder should decide this. Before it: publish your terms, privacy, refund and contact pages, and move to a Vercel plan that allows commercial use.
+
+1. Cancel any test subscriptions in the Razorpay dashboard while it is still in Test Mode. A test plan on the owner's account then ends on its paid date.
+2. In Razorpay's **Live Mode**, repeat steps 2 to 4 with live plans, live keys and a live webhook. Test and live never share plans, keys or webhooks.
+3. Add `PAYMENTS_LIVE_APPROVED` with the value `yes`. Without it, live keys do nothing.
+4. Redeploy, then paste the live plan IDs into **Owner dashboard > Plans**.
+
+To stop new sales at once, remove `PAYMENTS_LIVE_APPROVED` and redeploy. Existing subscriptions are managed in the Razorpay dashboard.
 
 ## 4. Going live on Vercel
 

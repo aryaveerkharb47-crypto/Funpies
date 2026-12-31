@@ -1,13 +1,20 @@
 import express from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { accountsOn, getPlans, HttpError, overview, requireAccount, rpc } from './accounts.js';
+import { accountsOn, getPlans, HttpError, openCheckouts, overview, requireAccount, rpc } from './accounts.js';
 
 const { RAZORPAY_KEY_ID: keyId, RAZORPAY_KEY_SECRET: keySecret, RAZORPAY_WEBHOOK_SECRET: webhookSecret } = process.env;
 const API = process.env.RAZORPAY_API_URL || 'https://api.razorpay.com/v1';
 
 /** Payments need accounts, both keys and the webhook secret, because renewals only arrive by webhook. */
-export const paymentsOn = !!(accountsOn && keyId && keySecret && webhookSecret);
-if (!paymentsOn && (keyId || keySecret || webhookSecret)) console.warn('Payments are off: Supabase, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET are all needed.');
+const complete = !!(accountsOn && keyId && keySecret && webhookSecret);
+/** Razorpay marks its keys, so test and live can never be confused. */
+export const testMode = !!keyId?.startsWith('rzp_test_');
+/** Real money needs a second, deliberate step: live keys do nothing until PAYMENTS_LIVE_APPROVED is "yes". */
+const approved = testMode || (!!keyId?.startsWith('rzp_live_') && process.env.PAYMENTS_LIVE_APPROVED === 'yes');
+export const paymentsOn = complete && approved;
+export const paymentsState = paymentsOn ? (testMode ? 'test' : 'live') : complete ? 'live keys are waiting for approval' : false;
+if (complete && !approved) console.warn('Payments are off: these are not test keys, and PAYMENTS_LIVE_APPROVED is not "yes".');
+if (!complete && (keyId || keySecret || webhookSecret)) console.warn('Payments are off: Supabase, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET are all needed.');
 
 async function razorpay(path, body) {
   const res = await fetch(`${API}${path}`, {
@@ -74,18 +81,24 @@ export async function checkRazorpayPlan(razorpayPlanId, price) {
   checked.set(razorpayPlanId, price);
 }
 
+/** Test cards are public knowledge, so in Test Mode only the owner can check out. Everyone else would get a free plan. */
+const requireBuyer = async (req, _res, next) =>
+  next(!testMode || (await rpc('is_owner', { p_user: req.account.id })) ? undefined : new HttpError(503, 'payments_off', 'Paid plans are not open yet.'));
 const requirePayments = (_req, _res, next) => next(paymentsOn ? undefined : new HttpError(503, 'payments_off', 'Paid plans are not open yet.'));
 
 export const billing = express.Router();
 billing.use(requireAccount, requirePayments);
 
-billing.post('/subscribe', async (req, res) => {
+billing.post('/subscribe', requireBuyer, async (req, res) => {
   const plan = (await getPlans()).find((p) => p.id === req.body?.plan && p.price > 0);
   if (!plan) throw new HttpError(400, 'bad_plan', 'Please choose Plus or Pro.');
   if (!plan.onSale || !plan.razorpayPlanId) throw new HttpError(503, 'payments_off', `${plan.name} is not on sale yet.`);
+  // An earlier checkout may have been paid after its page was closed. Ask Razorpay before opening another.
+  const earlier = await settle(req.account.id);
   const me = await overview(req.account.id);
   if (!me || me.suspended) throw new HttpError(403, 'suspended', 'This account is paused. Please contact support.');
   if (me.usage.rank >= plan.rank) throw new HttpError(409, 'already_subscribed', `You already have ${me.usage.planName}.${me.subscription?.cancelling ? ' You can subscribe again once it ends.' : ''}`);
+  if (earlier.some((s) => s.status !== 'created')) throw new HttpError(409, 'payment_processing', 'Your last payment is still being confirmed. Your plan switches on by itself, so please do not pay again.');
   await checkRazorpayPlan(plan.razorpayPlanId, plan.price);
 
   let id = await rpc('open_checkout', { p_user: req.account.id, p_plan: plan.id });
@@ -96,6 +109,22 @@ billing.post('/subscribe', async (req, res) => {
     await rpc('start_subscription', { p_user: req.account.id, p_plan: plan.id, p_razorpay_id: id });
   }
   res.json({ keyId, subscriptionId: id, planName: plan.name, price: plan.price, prefill: { name: me.name, email: me.email ?? '', contact: me.phone ? `+${me.phone.replace(/^\+/, '')}` : '' } });
+});
+
+/** Asks Razorpay about every unfinished checkout, and returns the ones that are still unfinished. */
+async function settle(user) {
+  for (const s of await openCheckouts(user)) {
+    try {
+      // Paid while nobody was looking: add the payment to the history now. The webhook may still bring it again, which changes nothing.
+      if ((await syncSubscription(s.id))?.paidUntil) for (const i of (await razorpay(`/invoices?subscription_id=${encodeURIComponent(s.id)}`)).items ?? []) if (i.payment_id) await savePayment(i.payment_id, s.id);
+    } catch (err) { console.error('Checkout check failed:', err.message); } // one lost checkout must not block the rest
+  }
+  return openCheckouts(user);
+}
+/** For a page that was refreshed or closed before it heard back. The answer comes from Razorpay, never from the browser. */
+billing.post('/check', async (req, res) => {
+  const open = await settle(req.account.id);
+  res.json({ processing: open.some((s) => s.status !== 'created'), account: await overview(req.account.id) });
 });
 
 billing.post('/verify', async (req, res) => {

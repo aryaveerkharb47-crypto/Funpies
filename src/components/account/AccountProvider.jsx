@@ -83,10 +83,32 @@ export function AccountProvider({ children }) {
     setMe(null); navigate('/');
   }, [navigate]);
 
+  /* A payment that was started here is remembered, so a refresh or a closed tab cannot lose it. */
+  const paying = useRef(false);
+  const remember = (plan) => localStorage.setItem('fp-paying', JSON.stringify({ plan, user: userId, at: Date.now() }));
+  const forget = () => localStorage.removeItem('fp-paying');
+  /** Asks the server, which asks Razorpay, how a payment ended. */
+  const settle = useCallback(async (plan) => {
+    const { processing, account } = await api.checkPayment();
+    setMe(account);
+    const active = account.usage.plan === plan;
+    if (active || !processing) forget();
+    return active ? 'done' : processing ? 'pending' : null;
+  }, []);
+  useEffect(() => {
+    if (!userId || paying.current) return;
+    let last; try { last = JSON.parse(localStorage.getItem('fp-paying')); } catch { /* not ours */ }
+    if (!last) return;
+    if (last.user !== userId || Date.now() - last.at > 48 * 3600_000) return forget();
+    settle(last.plan).then((step) => step && setPayment({ step, plan: last.plan }), () => {}); // checked again on the next visit
+  }, [userId, settle]);
+
   /** Opens Razorpay. The plan only changes once the server has confirmed the payment with Razorpay. */
   const checkout = useCallback(async (plan) => {
     setGate(null);
     if (!userId) return navigate('/login', { state: { next: '/pricing' } });
+    if (paying.current) return; // a second click while the first is still opening
+    paying.current = true;
     setPayment({ step: 'opening', plan });
     try {
       const [order, Razorpay] = await Promise.all([api.subscribe(plan), loadRazorpay()]);
@@ -95,25 +117,40 @@ export function AccountProvider({ children }) {
         setPayment({ step: 'confirming', plan });
         try {
           let { active, account } = await api.verifyPayment({ subscriptionId: order.subscriptionId, paymentId: answer.razorpay_payment_id, signature: answer.razorpay_signature });
-          for (let i = 0; !active && i < 10; i++) { await wait(4000); account = (await refresh()) ?? account; active = account.usage.plan === plan; }
-          setMe(account);
+          for (let i = 0; !active && i < 10; i++) { await wait(4000); active = (await settle(plan).catch(() => null)) === 'done'; }
+          if (active) { forget(); await refresh(); } else setMe(account);
           setPayment({ step: active ? 'done' : 'pending', plan });
         } catch (err) { setPayment({ step: 'pending', plan, message: err.message }); refresh(); }
+        paying.current = false;
       };
       const box = new Razorpay({
         key: order.keyId, subscription_id: order.subscriptionId, name: 'FUNPIES', description: `${order.planName}, monthly`, image: `${location.origin}/buzo-face.webp`,
         prefill: order.prefill, theme: { color: '#1c6b42' }, handler: confirm,
-        modal: { ondismiss: () => setPayment(failure ? { step: 'failed', plan, message: failure } : null) },
+        modal: { ondismiss: async () => {
+          // Closing the window does not prove that nothing was paid, for example when a UPI app was slow to answer.
+          setPayment({ step: 'closing', plan });
+          const step = await settle(plan).catch(() => 'unsure');
+          setPayment({ step: step ?? (failure ? 'failed' : 'cancelled'), plan, message: step ? undefined : failure });
+          paying.current = false;
+        } },
       });
       box.on('payment.failed', (r) => { failure = r.error?.description || 'The payment did not go through.'; });
+      remember(plan);
       setPayment(null); // our pop-up must close first, or it would sit on top of Razorpay's window
       box.open();
-    } catch (err) { setPayment({ step: 'failed', plan, message: err.message }); }
-  }, [userId, navigate, refresh]);
+    } catch (err) {
+      paying.current = false;
+      if (['already_subscribed', 'payment_processing'].includes(err.code)) refresh();
+      setPayment({ step: err.code === 'already_subscribed' ? 'already' : err.code === 'payment_processing' ? 'pending' : 'failed', plan, message: err.message });
+    }
+  }, [userId, navigate, refresh, settle]);
 
   const ready = !!config && session !== undefined && (!userId || !!me || !!meError);
-  const value = useMemo(() => ({ ready, config, auth: config?.auth ?? null, plans: config?.plans ?? DEFAULT_PLANS, signedIn: !!userId, email: session?.user?.email, me, meError, setMe, refresh, language, setLanguage, signOut, checkout, selected, choosePlan, openGate: setGate, client: () => client.current }),
-    [ready, config, userId, session, me, meError, refresh, language, setLanguage, signOut, checkout, selected, choosePlan]);
+  // In Razorpay's Test Mode only the owner can check out. The server enforces the same rule.
+  const plans = useMemo(() => (config?.plans ?? DEFAULT_PLANS).map((p) => ({ ...p, buyable: p.buyable || !!(p.testable && me?.role === 'owner') })), [config, me?.role]);
+  const testing = plans.some((p) => p.testable && p.buyable);
+  const value = useMemo(() => ({ ready, config, auth: config?.auth ?? null, plans, testing, signedIn: !!userId, email: session?.user?.email, me, meError, setMe, refresh, language, setLanguage, signOut, checkout, selected, choosePlan, openGate: setGate, client: () => client.current }),
+    [ready, config, plans, testing, userId, session, me, meError, refresh, language, setLanguage, signOut, checkout, selected, choosePlan]);
   return (
     <Context.Provider value={value}>
       {children}

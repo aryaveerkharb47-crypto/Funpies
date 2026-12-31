@@ -1,7 +1,7 @@
 import express from 'express';
 import { accountsOn, attachAccount, getPlans, HttpError, overview, publicAuthConfig, requireAccount, rpc } from './accounts.js';
 import { admin } from './admin.js';
-import { billing, catchUp, paymentsOn, razorpayWebhook } from './billing.js';
+import { billing, catchUp, paymentsOn, paymentsState, razorpayWebhook, testMode } from './billing.js';
 import { collections, findDish } from './data/collections.js';
 import { DEFAULT_PLANS, PERSONAL, rankOf } from '../shared/plans.js';
 import { aiReady, AiError, generateChat, generateFood, generatePlan } from './ai.js';
@@ -44,7 +44,7 @@ const writeLimit = async (req, res, next) => {
 /** Shows which parts are connected, for checking a new deployment. Never says anything about the keys. */
 app.get('/api/health', async (_req, res) => {
   const database = accountsOn && (await rpc('find_recipe', { p_keys: ['kitchen:butter chicken'] }).then((r) => (r ? 'ready' : 'no starter recipes'), () => 'not ready'));
-  res.status(database === 'ready' ? 200 : 503).json({ accounts: accountsOn, database: database || 'off', ai: await aiReady(), payments: paymentsOn });
+  res.status(database === 'ready' ? 200 : 503).json({ accounts: accountsOn, database: database || 'off', ai: await aiReady(), payments: paymentsState });
 });
 
 /* ---------- recipes ---------- */
@@ -76,7 +76,10 @@ app.get('/api/config', async (_req, res) => {
   const plans = accountsOn ? await getPlans().catch(() => DEFAULT_PLANS) : DEFAULT_PLANS;
   res.json({
     auth: await publicAuthConfig(), accounts: accountsOn,
-    plans: plans.map(({ razorpayPlanId, ...p }) => ({ ...p, buyable: !!(paymentsOn && p.onSale && p.price && razorpayPlanId) })),
+    plans: plans.map(({ razorpayPlanId, ...p }) => {
+      const ready = !!(paymentsOn && p.onSale && p.price && razorpayPlanId);
+      return { ...p, buyable: ready && !testMode, testable: ready && testMode };
+    }),
   });
 });
 app.get('/api/me', requireAccount, async (req, res) => {

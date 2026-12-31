@@ -71,6 +71,7 @@ export const api = {
   collections: () => json('/collections'),
   subscribe: (plan) => json('/billing/subscribe', { method: 'POST', body: { plan } }),
   verifyPayment: (body) => json('/billing/verify', { method: 'POST', body }),
+  checkPayment: () => json('/billing/check', { method: 'POST' }),
   cancelPlan: () => json('/billing/cancel', { method: 'POST' }),
   admin: (path, method, body) => json(`/admin/${path}`, method && { method, body }),
   recipes: () => json('/recipes'),

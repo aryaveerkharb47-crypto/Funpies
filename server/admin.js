@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { getPlans, HttpError, requireAccount, rpc } from './accounts.js';
-import { cancelSubscription, checkRazorpayPlan, paymentsOn, syncSubscription } from './billing.js';
+import { cancelSubscription, checkRazorpayPlan, paymentsOn, paymentsState, syncSubscription } from './billing.js';
 
 /** Owner-only. The role is read from the database on every request, and outsiders get a plain 404. */
 export const admin = express.Router();
@@ -11,7 +11,7 @@ admin.use(requireAccount, async (req, _res, next) => {
 });
 const read = (schema, value) => { const r = schema.safeParse(value); if (!r.success) throw new HttpError(400, 'bad_input', 'Please check the values and try again.'); return r.data; };
 
-admin.get('/overview', async (_req, res) => res.json({ ...(await rpc('admin_overview')), paymentsOn }));
+admin.get('/overview', async (_req, res) => res.json({ ...(await rpc('admin_overview')), paymentsOn, paymentsState }));
 admin.get('/users', async (req, res) => {
   const { search, offset } = read(z.object({ search: z.string().trim().max(80).default(''), offset: z.coerce.number().int().min(0).default(0) }), req.query);
   res.json(await rpc('admin_users', { p_search: search, p_offset: offset }));

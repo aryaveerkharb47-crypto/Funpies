@@ -29,7 +29,7 @@ function Overview() {
   const facts = [['Registered users', d.users, `${d.newUsers} new in 30 days`], ['Active subscriptions', d.activeSubscriptions, 'Plus and Pro'], ['AI generations', d.generations, `${d.generationsToday} today, ${d.generationsMonth} this month`], ['Failed payments', d.failedPayments, 'Last 30 days']];
   return (
     <div className="grid gap-4">
-      {!d.paymentsOn && <p className="rounded-2xl bg-butter p-4 font-semibold">Payments are off. Add the Razorpay keys on the server to open Plus and Pro.</p>}
+      {d.paymentsState !== 'live' && <p className="rounded-2xl bg-butter p-4 font-semibold">{d.paymentsState === 'test' ? 'Razorpay Test Mode. Only owners can check out, and no real money moves.' : d.paymentsState ? 'Live Razorpay keys are in place, but real payments have not been approved, so they are off.' : 'Payments are off. Add the Razorpay keys on the server to open Plus and Pro.'}</p>}
       {d.stuckWebhooks > 0 && <p role="alert" className="rounded-2xl bg-peach p-4 font-semibold">{d.stuckWebhooks} Razorpay {d.stuckWebhooks === 1 ? 'message was' : 'messages were'} not processed. Razorpay retries by itself. If this stays, check the server log.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="rounded-tile bg-ink p-6 text-cream sm:col-span-2"><p>Revenue this month</p><p className="mt-1 font-display text-5xl">{rupees(d.revenueMonth)}</p><p className="mt-2 text-cream/85">{rupees(d.revenue)} in total, before Razorpay fees</p></div>
