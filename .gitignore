@@ -1,0 +1,23 @@
+# Installed packages and built files: recreated by npm install and npm run build
+node_modules/
+dist/
+
+# Secrets: keys belong in .env here, and in the host's settings online
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+
+# The site's own database. The slash matters: server/data/ holds recipes and must be uploaded.
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local tools and system files
+.claude/
+.vercel/
+*.log
+.DS_Store

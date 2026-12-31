@@ -1,0 +1,122 @@
+{
+ "Mango": {
+  "url": "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Banana": {
+  "url": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Avocado": {
+  "url": "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Strawberry": {
+  "url": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Blueberry": {
+  "url": "https://images.unsplash.com/photo-1498557850523-fd3d118b962e",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Orange": {
+  "url": "https://images.unsplash.com/photo-1547514701-42782101795e",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Apple": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Pink_lady_and_cross_section.jpg/960px-Pink_lady_and_cross_section.jpg",
+  "link": "https://commons.wikimedia.org/wiki/File:Pink_lady_and_cross_section.jpg",
+  "credit": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Sigma 150mm, GFDL 1.2"
+ },
+ "Pineapple": {
+  "url": "https://images.unsplash.com/photo-1550258987-190a2d41a8ba",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Watermelon": {
+  "url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Kiwi": {
+  "url": "https://images.unsplash.com/photo-1585059895524-72359e06133a",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Pomegranate": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Pomegranate_Juice_%282019%29.jpg/960px-Pomegranate_Juice_%282019%29.jpg",
+  "link": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_(2019).jpg",
+  "credit": "Augustus Binu : flickr, CC BY-SA 3.0"
+ },
+ "Papaya": {
+  "url": "https://images.unsplash.com/photo-1517282009859-f000ec3b26fe",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Carrot": {
+  "url": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Broccoli": {
+  "url": "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Spinach": {
+  "url": "https://images.unsplash.com/photo-1576045057995-568f588f82fb",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Tomato": {
+  "url": "https://images.unsplash.com/photo-1546094096-0df4bcaaa337",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Bell Pepper": {
+  "url": "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Sweet Potato": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Ipomoea_batatas_006.JPG/960px-Ipomoea_batatas_006.JPG",
+  "link": "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG",
+  "credit": "Llez, CC BY-SA 3.0"
+ },
+ "Cucumber": {
+  "url": "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Cauliflower": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Chou-fleur_02.jpg/960px-Chou-fleur_02.jpg",
+  "link": "https://commons.wikimedia.org/wiki/File:Chou-fleur_02.jpg",
+  "credit": "Coyau, CC BY-SA 3.0"
+ },
+ "Kale": {
+  "url": "https://images.unsplash.com/photo-1524179091875-bf99a9a6af57",
+  "link": "https://unsplash.com",
+  "credit": "Unsplash"
+ },
+ "Beetroot": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Detroitdarkredbeets.png/960px-Detroitdarkredbeets.png",
+  "link": "https://commons.wikimedia.org/wiki/File:Detroitdarkredbeets.png",
+  "credit": "BriannaWalther, CC BY-SA 3.0"
+ },
+ "Green Peas": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Doperwt_rijserwt_peulen_Pisum_sativum.jpg/960px-Doperwt_rijserwt_peulen_Pisum_sativum.jpg",
+  "link": "https://commons.wikimedia.org/wiki/File:Doperwt_rijserwt_peulen_Pisum_sativum.jpg",
+  "credit": "Rasbak, CC BY-SA 3.0"
+ },
+ "Eggplant": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Solanum_melongena_24_08_2012_%281%29.JPG/960px-Solanum_melongena_24_08_2012_%281%29.JPG",
+  "link": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_24_08_2012_(1).JPG",
+  "credit": "Joydeep, CC BY-SA 3.0"
+ }
+}

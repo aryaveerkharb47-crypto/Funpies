@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #fbf7ea;
+  --color-butter: #f9df8b;
+  --color-peach: #f6c9a0;
+  --color-sage: #b9cfa3;
+  --color-mist: #e4ecd6;
+  --color-mint: #d5e6c1;
+  --color-leaf: #1c6b42;
+  --color-ink: #14382a;
+  --color-soft: #45614f;
+  --color-orange: #e8833a;
+  --color-clay: #a8442a;
+
+  --font-display: 'Outfit Variable', system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+
+  /* For film captions and the menu only. */
+  --font-film: 'Bodoni Moda Variable', 'Bodoni 72', Didot, Georgia, serif;
+
+  --radius-tile: 28px;
+  --ease-soft: cubic-bezier(.22, 1, .36, 1);
+}
+
+@layer base {
+  html { scroll-padding-top: 96px; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; line-height: 1.08; text-wrap: balance; letter-spacing: -.025em; }
+  .font-display { font-weight: 650; letter-spacing: -.02em; line-height: 1.12; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  :focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
+  ::selection { background: var(--color-butter); }
+  input, select, textarea { font-size: 16px; }
+}
+
+@utility wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 48px); }
+@utility band { padding-block: clamp(56px, 8vw, 116px); }
+@utility title-xl { font-size: clamp(2.7rem, 6.4vw, 5.4rem); line-height: .98; }
+@utility title-lg { font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
+@utility title-md { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 48px; padding: .6em 1.4em;
+    border-radius: 999px; font-weight: 700; white-space: nowrap; transition: transform .35s var(--ease-soft), background-color .2s, color .2s;
+    &:not(:disabled):hover { transform: translateY(-2px); }
+    &:not(:disabled):active { transform: scale(.97); }
+  }
+  .btn-main { background: var(--color-leaf); color: #fff; &:hover { background: var(--color-ink); } }
+  .btn-soft { background: #fff; color: var(--color-ink); &:hover { background: var(--color-butter); } }
+  .btn-line { box-shadow: inset 0 0 0 2px currentColor; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: .35em 1.05em; border-radius: 999px; background: #fff;
+    font-weight: 600; font-size: 15.5px; white-space: nowrap; transition: background-color .2s, color .2s;
+    &:hover { background: var(--color-mint); }
+    &[aria-pressed='true'], &[aria-selected='true'] { background: var(--color-ink); color: #fff; }
+  }
+  .field {
+    width: 100%; min-height: 50px; padding: .6em 1em; border-radius: 16px; background: #fff; border: 2px solid #dfe5cf; color: var(--color-ink);
+    transition: border-color .2s;
+    &:focus { outline: none; border-color: var(--color-leaf); }
+    &::placeholder { color: #6b7f72; }
+  }
+  .tile { background: #fff; border-radius: var(--radius-tile); }
+  a.tile, .lift { transition: transform .5s var(--ease-soft), box-shadow .5s var(--ease-soft); &:hover { transform: translateY(-5px); box-shadow: 0 26px 50px -30px rgb(20 56 42 / .55); } }
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+.plate-spin { animation: spin-slow 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ribbon-bob { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 60% 60%; }
+
+@keyframes dot { 30% { transform: translateY(-7px); opacity: 1; } 60% { transform: none; } }
+.typing i { animation: dot 1.2s ease-in-out infinite; opacity: .55; }
+
+@utility film-title { font-family: var(--font-film); font-weight: 500; font-size: clamp(2.35rem, 6.6vw, 5.6rem); line-height: 1.04; letter-spacing: -.02em; }
+@keyframes plate-float { 50% { translate: 0 -16px; } }
+.plate-float { animation: plate-float 10s ease-in-out infinite; }
+
+/* Slow, film-like motion. Only transform and opacity move, so it stays smooth on phones. */
+.slide { opacity: 0; transform: scale(1.01); transition: opacity 2.4s ease, transform 2.4s linear 2.4s; }
+.slide-on { opacity: 1; transform: scale(1.13); transition: opacity 2.4s ease, transform 11s linear; }
+@keyframes drift-slow { 50% { translate: 0 -18px; rotate: 1.5deg; } }
+.drift-slow { animation: drift-slow 9s ease-in-out infinite; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+.kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
+@keyframes flicker { 0%, 100% { opacity: .5; } 23% { opacity: .9; } 41% { opacity: .55; } 67% { opacity: 1; } 82% { opacity: .65; } }
+.flicker { animation: flicker 4.5s ease-in-out infinite; }
+@keyframes fork-lift { 0% { transform: translateY(5%) rotate(-3deg) scale(1); } 100% { transform: translateY(-4%) rotate(3deg) scale(1.06); } }
+.fork-lift { animation: fork-lift 9s ease-in-out infinite alternate; }
+@keyframes fork-float { 0% { transform: translate(0, 0) rotate(-8deg); } 100% { transform: translate(-30px, 18px) rotate(10deg); } }
+.fork-float { animation: fork-float 11s ease-in-out infinite alternate; }
+@keyframes reel-fill { from { width: 0; } to { width: 100%; } }
+.reel-fill { animation: reel-fill linear forwards; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee linear infinite; }
+.marquee-track > * { margin-right: 1rem; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none !important; }
+  .marquee-copy { display: none; }
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { header, footer, .no-print { display: none !important; } }
