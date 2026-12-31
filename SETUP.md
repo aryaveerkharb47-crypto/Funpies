@@ -10,7 +10,7 @@ Never paste a secret into a chat, an email or a file other than `.env`.
 ## 2. Accounts (Supabase)
 
 1. Create a project at https://supabase.com. Choose a region close to your users, such as Mumbai.
-2. Open **SQL Editor**, paste all of `supabase/migrations/0001_accounts_and_billing.sql`, and run it once.
+2. Open **SQL Editor** and run the files in `supabase/migrations/` in order, each in a new query: `0001_accounts_and_billing.sql` (once only), `0002_recipes_and_social.sql`, then `0003_starter_recipes.sql`. The last two are safe to repeat.
 3. From **Project Settings > API Keys**, fill in `.env`:
    - `SUPABASE_URL`: the project URL
    - `SUPABASE_PUBLISHABLE_KEY`: starts with `sb_publishable_`
@@ -53,12 +53,19 @@ Do all of this in **Test Mode** first, then repeat it in Live Mode with the live
 
 Razorpay cannot reach `localhost`. To test webhooks on your computer, use a tunnel such as `cloudflared` or `ngrok`, or test on a staging site.
 
-## 4. Going live
+## 4. Going live on Vercel
 
-- Host on a service that runs Node 24 or newer with HTTPS and a permanent disk for `data/`. Put every secret in the host's secret settings.
-- `npm run build`, then `npm start`. Set `TRUST_PROXY=1` if the host uses a proxy.
+1. Run any new files in `supabase/migrations/` **before** pushing code that needs them.
+2. In Vercel, import the GitHub repository. `vercel.json` already sets the framework, build and output, so leave those boxes alone. The root directory is blank.
+3. Add the values from `.env` under **Settings > Environment Variables**. Mark every secret as Sensitive. `TRUST_PROXY`, `PORT` and `NODE_ENV` are not needed on Vercel.
+4. Under **Settings > Functions**, choose the region closest to your Supabase project. Then redeploy, because changed settings only reach new deployments.
+5. Open `https://your-domain/api/health`. It should say `"accounts":true` and `"database":"ready"`. `ai` and `payments` turn true once their keys are in place.
+6. In Supabase, **Authentication > URL Configuration**, set the Site URL to your live address and add `https://your-domain/**` to the redirect URLs. Keep the localhost one.
+
+- Vercel's free Hobby plan is for personal, non-commercial use. Move to a paid plan before charging anyone. Free Supabase projects pause after about a week without activity.
+- Preview deployments use the same database as the live site if you give them the same Supabase values. Limit the values to Production, or use a second Supabase project for previews.
 - Razorpay asks for public pages with your terms, privacy policy, refund and cancellation policy, and contact details. These need your real business details, so they are not included.
-- On a live site, recipe creation stays closed until accounts work. This prevents unlimited use of your AI key by mistake.
+- The Razorpay webhook address is `https://your-domain/api/webhooks/razorpay`. Payments stay off until all three Razorpay values are set and both plan IDs are saved in the owner dashboard.
 
 ## How limits are enforced
 

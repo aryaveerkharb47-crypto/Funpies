@@ -32,19 +32,18 @@ The default model, Claude Opus 5.6, requires 30-day data retention at Anthropic.
 
 ## Put it online
 
-```bash
-npm run build
-npm start
-```
+FUNPIES runs on Vercel, and every push to `main` on GitHub deploys it. [SETUP.md](SETUP.md) has the steps. `vercel.json` holds the build settings.
+It also runs on any ordinary Node host: `npm run build`, then `npm start`. Everything people create is kept in Supabase, so the host needs no disk.
 
-Use a host that runs Node and has a permanent disk, because recipes, likes, comments, saves and meal plans live in `data/funpies.db` (change the folder with `DATA_DIR`). Set `ANTHROPIC_API_KEY` in the host's secret settings, and `TRUST_PROXY=1` if the host puts a proxy in front.
+Without the Supabase values, the site is a read-only preview of the starter recipes.
 
 ## Where things are
 
 | Folder | Contents |
 | --- | --- |
-| `server/` | API routes, database, AI prompts (including Buzo's personality in `ai.js`) and schemas, starter recipes |
+| `server/` | API routes (`app.js`), storage (`store.js`), AI prompts (including Buzo's personality in `ai.js`) and schemas, starter recipes |
 | `server/accounts.js`, `billing.js`, `admin.js` | Logins, Razorpay and the owner dashboard |
+| `api/index.js`, `vercel.json` | How Vercel runs the API |
 | `supabase/migrations/` | Database tables, limits and access rules |
 | `shared/` | Diets, meals, fruit and vegetable data used by both sides |
 | `src/pages/` | One file per page |
@@ -53,4 +52,4 @@ Use a host that runs Node and has a permanent disk, because recipes, likes, comm
 | `src/three/` | The 3D food on the homepage, and Buzo herself (`Buzo.jsx`) |
 | `src/styles.css` | Colours, type and shared styles |
 
-Guests are recognised by a private cookie. When they log in, their saves, likes, comments, plans and chat move into their account.
+Likes, comments, saves, meal plans and chat belong to an account, and are deleted with it.
